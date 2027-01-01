@@ -96,6 +96,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var startMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_START_MINUTES, AppSettings.DEFAULT_START_MINUTES)) }
     var stopEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_SCHEDULE_STOP_ENABLED, true)) }
     var stopMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_STOP_MINUTES, AppSettings.DEFAULT_STOP_MINUTES)) }
+    var forceStopGuard by remember { mutableStateOf(ForceStopGuard.isActive(context)) }
     var daysMask by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_DAYS, AppSettings.DEFAULT_DAYS_MASK)) }
 
     // All inputs lock while a session runs so settings can't be loosened mid-session
@@ -159,6 +160,25 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+
+        SettingsSection(title = "Force Stop Protection") {
+            SettingsSwitchRow(
+                label = "Block \"Force stop\"",
+                caption = "Disables that button for TapBlok in Android settings. Uses a device admin " +
+                        "permission; turn this off before uninstalling.",
+                checked = forceStopGuard,
+                enabled = editable,
+                onCheckedChange = {
+                    if (it) {
+                        // The switch updates on resume, once the user accepts Android's dialog
+                        context.startActivity(ForceStopGuard.activationIntent(context))
+                    } else {
+                        ForceStopGuard.deactivate(context)
+                        forceStopGuard = false
+                    }
+                }
+            )
         }
 
         SettingsSection(title = "Emergency Override") {
@@ -319,6 +339,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 isServiceActive = isServiceRunning(context, AppMonitoringService::class.java)
+                forceStopGuard = ForceStopGuard.isActive(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
