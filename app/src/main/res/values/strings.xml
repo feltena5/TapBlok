@@ -11,5 +11,7 @@
     <string name="title_activity_blocked_sites">Blocked Websites</string>
     <string name="website_blocker_label">TapBlok website blocker</string>
     <string name="website_blocker_description">During an active TapBlok session, reads the address bar of supported browsers to block adult content and the websites you choose. Nothing is read outside a session and nothing leaves your device.</string>
+    <string name="force_stop_guard_description">Disables the Force stop button for TapBlok in Android settings, so a session can\'t be ended that way. TapBlok requests no other control over your device.</string>
+    <string name="force_stop_guard_disable_warning">A TapBlok session is active. Deactivating this lets the session be force stopped.</string>
 </resources>
 
